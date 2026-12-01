@@ -13,6 +13,13 @@ import {
   redirectToLogin
 } from "./auth-guard.js";
 
+import {
+  openMyPage,
+  closeMyPage,
+  updateMyPage,
+  loadAccountAvatar
+} from "./mypage.js";
+
 
 /* =========================================
    DOM ELEMENTS
@@ -284,14 +291,14 @@ function renderMember(member) {
   roleBadge.className =
     `role-badge ${role.toLowerCase()}`;
 
-
-  /* ADMIN CONSOLE VISIBILITY */
-
   $("adminSection").hidden =
     !isAdmin(member);
 
+  /* MY PAGE・アバター情報の同期 */
 
-  /* REMOVE ADMIN VIEW IF ROLE CHANGES */
+  updateMyPage(member);
+
+  /* 管理者権限の変更を反映 */
 
   if (
     currentPage === "admin" &&
@@ -594,6 +601,7 @@ $("logoutBtn").addEventListener(
    APPLICATION INITIALIZATION
 ========================================= */
 
+
 async function initializeDashboard() {
 
   initializeIcons();
@@ -610,13 +618,18 @@ async function initializeDashboard() {
     renderMember(member);
 
 
+    /* LOAD PROFILE AVATAR */
+
+    await loadAccountAvatar(member);
+
+
     /* MONITOR ACCOUNT STATUS */
 
     stopAccountMonitor = monitorAccount(
 
       member.uid,
 
-      (updatedMember) => {
+      updatedMember => {
 
         renderMember(updatedMember);
 
@@ -656,6 +669,7 @@ async function initializeDashboard() {
   }
 
 }
+
 
 
 /* =========================================
