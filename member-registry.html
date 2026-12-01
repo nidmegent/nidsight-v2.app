@@ -1,0 +1,239 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>MEMBER REGISTRY | NidSight 2.0</title>
+
+  <link rel="stylesheet" href="member-registry.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">N</div>
+
+      <div>
+        <div class="brand-name">NidSight 2.0</div>
+        <div class="brand-subtitle">
+          NIDMEGENT ESPORTS
+        </div>
+      </div>
+    </div>
+
+    <span class="admin-badge">DEMO MODE</span>
+  </header>
+
+  <main class="main-container">
+
+    <section class="page-heading">
+      <div class="eyebrow">ADMIN CONSOLE / MANAGEMENT</div>
+      <h1>MEMBER REGISTRY</h1>
+      <p>メンバー登録情報・個人情報管理</p>
+    </section>
+
+    <div class="demo-notice">
+      プレビュー環境：Firebase未接続です。
+      実際の個人情報は入力しないでください。
+    </div>
+
+    <section class="stats-grid">
+
+      <div class="stat-card">
+        <div class="stat-label">REGISTERED MEMBERS</div>
+        <div class="stat-value">
+          <span id="memberCount">0</span>
+          <small>名</small>
+        </div>
+        <div class="stat-description">登録メンバー数</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">DATABASE STATUS</div>
+        <div class="database-status">
+          <span class="status-dot"></span>
+          DEMO MODE
+        </div>
+        <div class="stat-description">Firebase接続前</div>
+      </div>
+
+    </section>
+
+    <section class="registry-panel">
+
+      <div class="panel-header">
+        <div>
+          <h2>MEMBER LIST</h2>
+          <p>メンバー登録情報一覧</p>
+        </div>
+
+        <button class="btn btn-primary" id="addMemberBtn">
+          ＋ 新規登録
+        </button>
+      </div>
+
+      <div class="toolbar">
+
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="活動名・本名・登録番号などで検索..."
+          aria-label="メンバー検索"
+        >
+
+        <span id="resultCount" class="result-count">
+          0件
+        </span>
+
+      </div>
+
+      <div class="table-wrapper">
+
+        <table class="registry-table">
+
+          <thead>
+            <tr>
+              <th class="number-column">No.</th>
+              <th>活動名</th>
+              <th>本名</th>
+              <th>ふりがな</th>
+              <th>住所</th>
+              <th>メールアドレス</th>
+              <th>誕生日</th>
+              <th>登録番号</th>
+              <th>X ID</th>
+              <th class="action-column">操作</th>
+            </tr>
+          </thead>
+
+          <tbody id="memberTableBody"></tbody>
+
+        </table>
+
+      </div>
+
+      <div class="panel-footer">
+        <span>MEMBER REGISTRY SYSTEM</span>
+        <span id="tableCount">TOTAL : 0</span>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- 新規登録・編集モーダル -->
+
+  <dialog id="memberModal" class="modal">
+
+    <div class="modal-header">
+
+      <div>
+        <div class="eyebrow">MEMBER REGISTRY</div>
+        <h2 id="modalTitle">新規メンバー登録</h2>
+      </div>
+
+      <button
+        type="button"
+        class="close-button"
+        id="closeModalBtn"
+        aria-label="閉じる"
+      >×</button>
+
+    </div>
+
+    <form id="memberForm">
+
+      <div class="modal-body">
+
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label for="activityName">活動名 *</label>
+            <input type="text" id="activityName" required maxlength="100">
+          </div>
+
+          <div class="form-group">
+            <label for="realName">本名</label>
+            <input type="text" id="realName" maxlength="100">
+          </div>
+
+          <div class="form-group">
+            <label for="furigana">ふりがな</label>
+            <input type="text" id="furigana" maxlength="100">
+          </div>
+
+          <div class="form-group">
+            <label for="registrationNumber">登録番号 *</label>
+            <input type="text" id="registrationNumber" required maxlength="50">
+          </div>
+
+          <div class="form-group full-width">
+            <label for="address">住所</label>
+            <input type="text" id="address" maxlength="300">
+          </div>
+
+          <div class="form-group full-width">
+            <label for="email">メールアドレス</label>
+            <input type="email" id="email" maxlength="254">
+          </div>
+
+          <div class="form-group">
+            <label for="birthday">誕生日</label>
+            <input type="date" id="birthday">
+          </div>
+
+          <div class="form-group">
+            <label for="xId">X ID</label>
+            <input type="text" id="xId" placeholder="@username" maxlength="16">
+          </div>
+
+        </div>
+
+        <div id="formError" class="form-error" role="alert" hidden></div>
+
+      </div>
+
+      <div class="modal-footer">
+
+        <button
+          type="button"
+          class="btn btn-danger"
+          id="deleteMemberBtn"
+          hidden
+        >
+          登録情報を削除
+        </button>
+
+        <div class="footer-spacer"></div>
+
+        <button
+          type="button"
+          class="btn btn-secondary"
+          id="cancelBtn"
+        >
+          キャンセル
+        </button>
+
+        <button type="submit" class="btn btn-primary">
+          保存する
+        </button>
+
+      </div>
+
+    </form>
+
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="member-registry.js"></script>
+
+</body>
+</html>
