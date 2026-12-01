@@ -1,0 +1,244 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+  <meta name="theme-color" content="#090909">
+
+  <title>NidSight 2.0 | Member Login</title>
+
+  <link rel="icon" href="assets/nidsight-logo.png">
+  <link rel="stylesheet" href="login.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body class="login-page">
+
+  <div class="background"></div>
+  <div class="background-overlay"></div>
+  <div class="background-grid"></div>
+
+  <header class="topbar">
+
+    <div class="topbar-brand">
+      NIDSIGHT<span> / 02</span>
+    </div>
+
+    <div class="system-status">
+      <span class="status-dot"></span>
+      DEVELOPMENT MODE
+    </div>
+
+  </header>
+
+  <main class="login-layout">
+
+    <section class="brand-section">
+
+      <div class="brand-label">
+        NIDMEGENT ESPORTS
+      </div>
+
+      <div class="logo-container">
+        <img
+          src="assets/nidsight-logo.png"
+          alt="NidSight"
+          class="brand-logo">
+      </div>
+
+      <div class="version-label">
+        NEXT GENERATION PORTAL
+        <span>2.0</span>
+      </div>
+
+      <div class="brand-line"></div>
+
+      <h1>
+        BEYOND<br>
+        THE <span>GAME.</span>
+      </h1>
+
+      <p class="brand-description">
+        チームとメンバーをつなぐ、新しい拠点。
+      </p>
+
+      <div class="location-label">
+        <span class="location-dot"></span>
+        KYOTO, JAPAN
+      </div>
+
+    </section>
+
+    <section class="login-panel">
+
+      <div class="panel-decoration"></div>
+
+      <div class="panel-header">
+
+        <div class="section-label">
+          01 / AUTHENTICATION
+        </div>
+
+        <h2>WELCOME BACK.</h2>
+
+        <p>
+          メンバーアカウントでログインしてください。
+        </p>
+
+      </div>
+
+      <form id="loginForm">
+
+        <div class="form-group">
+
+          <label for="memberId">MEMBER ID</label>
+
+          <div class="input-wrapper">
+
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.6">
+              <circle cx="12" cy="8" r="4"/>
+              <path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+            </svg>
+
+            <input
+              type="text"
+              id="memberId"
+              placeholder="メンバーIDを入力"
+              autocomplete="username"
+              maxlength="64"
+              required>
+
+          </div>
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="password">PASSWORD</label>
+
+          <div class="input-wrapper">
+
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.6">
+              <rect x="4" y="10" width="16"
+                    height="11" rx="2"/>
+              <path d="M8 10V6a4 4 0 0 1 8 0v4"/>
+            </svg>
+
+            <input
+              type="password"
+              id="password"
+              placeholder="パスワードを入力"
+              autocomplete="current-password"
+              required>
+
+            <button
+              type="button"
+              id="togglePassword"
+              class="password-toggle"
+              aria-label="パスワードを表示"
+              aria-pressed="false">
+
+              <svg viewBox="0 0 24 24"
+                   fill="none"
+                   stroke="currentColor"
+                   stroke-width="1.6">
+                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+
+            </button>
+
+          </div>
+
+        </div>
+
+        <label class="remember-me">
+
+          <input type="checkbox" id="rememberMe">
+
+          <span>ログイン状態を保持する</span>
+
+        </label>
+
+        <div id="loginMessage"
+             class="login-message"
+             role="status"
+             aria-live="polite"
+             hidden></div>
+
+        <button type="submit" class="login-button">
+
+          <span>SIGN IN</span>
+          <span class="button-arrow">→</span>
+
+        </button>
+
+      </form>
+
+      <div class="divider">
+        <span></span>
+        <small>OR CONTINUE WITH</small>
+        <span></span>
+      </div>
+
+      <button type="button"
+              id="discordLogin"
+              class="discord-button">
+
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M19.7 4.4a18 18 0 0 0-4.4-1.4l-.6 1.2a16 16 0 0 0-5.4 0L8.7 3a18 18 0 0 0-4.4 1.4C1.5 8.6.7 12.7 1.1 16.8a18 18 0 0 0 5.4 2.7l1.2-2a11 11 0 0 1-1.9-.9l.5-.4a13.5 13.5 0 0 0 11.4 0l.5.4a11 11 0 0 1-1.9.9l1.2 2a18 18 0 0 0 5.4-2.7c.5-4.8-.8-8.9-3.2-12.4ZM8.4 14.4c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2Zm7.2 0c-1.1 0-2-1-2-2.2s.9-2.2 2-2.2 2 1 2 2.2-.9 2.2-2 2.2Z"/>
+        </svg>
+
+        <span>Discordでログイン</span>
+
+      </button>
+
+      <div class="login-help">
+        ログインできない場合は<br>
+        Nidmegent Esports運営までお問い合わせください。
+      </div>
+
+      <div class="panel-footer">
+        <span>MEMBERS ONLY</span>
+        <span>VER. 2.0 DEV</span>
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+
+    <span>
+      © 2026 NIDMEGENT ESPORTS
+    </span>
+
+    <span>
+      OFFICIAL MEMBER PORTAL
+    </span>
+
+    <span>
+      NIDSIGHT SYSTEM / 2.0
+    </span>
+
+  </footer>
+
+  <script src="login.js" defer></script>
+
+</body>
+</html>
