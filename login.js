@@ -1,46 +1,167 @@
 
-/* ==========================================
+/* =========================================
    NIDSIGHT 2.0
-   LOGIN CONTROLLER
-   VERSION 0.1.0
-========================================== */
+   AUTHENTICATION SYSTEM
+   VERSION 0.3.0
+========================================= */
 
-"use strict";
+import { auth, db } from "./firebase-config.js";
 
-const AUTH_BACKEND =
-  "https://nidsight-auth.lgs-esportsgames.workers.dev";
+import {
+  signInWithEmailAndPassword,
+  setPersistence,
+  browserLocalPersistence,
+  browserSessionPersistence,
+  signOut
+} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+
+import {
+  doc,
+  getDocFromServer
+} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+
+/* =========================================
+   CONFIGURATION
+========================================= */
+
+const CONFIG = {
+
+  emailDomain: "nidsight.invalid",
+
+  discordAuthUrl:
+    "https://nidsight-auth.lgs-esportsgames.workers.dev/auth/discord",
+
+  allowedRoles: [
+    "OWNER",
+    "ADMIN",
+    "MEMBER"
+  ]
+
+};
+
+
+/* =========================================
+   DOM ELEMENTS
+========================================= */
 
 const loginForm =
   document.getElementById("loginForm");
 
-const memberId =
+const memberIdInput =
   document.getElementById("memberId");
 
-const password =
+const passwordInput =
   document.getElementById("password");
 
 const togglePassword =
   document.getElementById("togglePassword");
 
-const discordLogin =
-  document.getElementById("discordLogin");
+const rememberMe =
+  document.getElementById("rememberMe");
 
 const loginMessage =
   document.getElementById("loginMessage");
 
-/* ==========================================
+const loginButton =
+  document.querySelector(".login-button");
+
+const discordLogin =
+  document.getElementById("discordLogin");
+
+const originalButtonHTML =
+  loginButton.innerHTML;
+
+let isLoggingIn = false;
+
+
+/* =========================================
+   LOGIN MESSAGE
+========================================= */
+
+function showMessage(message, type = "error") {
+
+  loginMessage.textContent = message;
+
+  loginMessage.classList.remove(
+    "error",
+    "success",
+    "info"
+  );
+
+  loginMessage.classList.add(type);
+
+  loginMessage.hidden = false;
+
+  loginMessage.style.display = "block";
+
+  loginMessage.setAttribute(
+    "role",
+    type === "error" ? "alert" : "status"
+  );
+
+}
+
+
+function clearMessage() {
+
+  loginMessage.textContent = "";
+
+  loginMessage.hidden = true;
+
+  loginMessage.style.display = "none";
+
+  loginMessage.classList.remove(
+    "error",
+    "success",
+    "info"
+  );
+
+}
+
+
+/* =========================================
+   LOADING STATE
+========================================= */
+
+function setLoading(loading) {
+
+  isLoggingIn = loading;
+
+  loginButton.disabled = loading;
+
+  discordLogin.disabled = loading;
+
+  memberIdInput.disabled = loading;
+
+  passwordInput.disabled = loading;
+
+  rememberMe.disabled = loading;
+
+  loginButton.innerHTML = loading
+    ? '<span class="login-spinner"></span> AUTHENTICATING...'
+    : originalButtonHTML;
+
+}
+
+
+/* =========================================
    PASSWORD VISIBILITY
-========================================== */
+========================================= */
 
-togglePassword.addEventListener("click", () => {
+togglePassword.addEventListener("click", (event) => {
 
-  const isHidden = password.type === "password";
+  event.preventDefault();
 
-  password.type = isHidden ? "text" : "password";
+  const isHidden =
+    passwordInput.type === "password";
 
-  togglePassword.setAttribute(
-    "aria-pressed",
-    String(isHidden)
+  passwordInput.type =
+    isHidden ? "text" : "password";
+
+  togglePassword.classList.toggle(
+    "active",
+    isHidden
   );
 
   togglePassword.setAttribute(
@@ -50,20 +171,155 @@ togglePassword.addEventListener("click", () => {
       : "パスワードを表示"
   );
 
+  togglePassword.setAttribute(
+    "aria-pressed",
+    String(isHidden)
+  );
+
 });
 
-/* ==========================================
-   MEMBER ID LOGIN
-   SETUP MODE
-========================================== */
 
-loginForm.addEventListener("submit", (event) => {
+/* =========================================
+   MEMBER ID CONVERSION
+========================================= */
+
+function normalizeMemberId(memberId) {
+
+  return memberId.trim().toLowerCase();
+
+}
+
+
+function createAuthEmail(memberId) {
+
+  return `${memberId}@${CONFIG.emailDomain}`;
+
+}
+
+
+/* =========================================
+   MEMBER VERIFICATION
+========================================= */
+
+async function verifyMember(user, memberId) {
+
+  const memberRef =
+    doc(db, "members", user.uid);
+
+  const memberSnapshot =
+    await getDocFromServer(memberRef);
+
+  if (!memberSnapshot.exists()) {
+
+    throw new Error("MEMBER_NOT_FOUND");
+
+  }
+
+  const memberData = memberSnapshot.data();
+
+  if (memberData.status !== "ACTIVE") {
+
+    throw new Error("ACCOUNT_INACTIVE");
+
+  }
+
+  if (
+    typeof memberData.memberId !== "string" ||
+    normalizeMemberId(memberData.memberId) !== memberId
+  ) {
+
+    throw new Error("MEMBER_ID_MISMATCH");
+
+  }
+
+  if (
+    !CONFIG.allowedRoles.includes(memberData.role)
+  ) {
+
+    throw new Error("INVALID_ROLE");
+
+  }
+
+  if (
+    typeof memberData.displayName !== "string" ||
+    !memberData.displayName.trim()
+  ) {
+
+    throw new Error("INVALID_PROFILE");
+
+  }
+
+  return memberData;
+
+}
+
+
+/* =========================================
+   ERROR HANDLING
+========================================= */
+
+function getErrorMessage(error) {
+
+  switch (error.code || error.message) {
+
+    case "auth/invalid-credential":
+    case "auth/invalid-login-credentials":
+    case "auth/user-not-found":
+    case "auth/wrong-password":
+    case "auth/invalid-email":
+
+      return "メンバーIDまたはパスワードが正しくありません。";
+
+    case "auth/user-disabled":
+
+      return "このアカウントは利用停止されています。";
+
+    case "auth/too-many-requests":
+
+      return "ログイン試行回数が上限に達しました。時間をおいて再試行してください。";
+
+    case "auth/network-request-failed":
+    case "unavailable":
+
+      return "通信エラーが発生しました。接続状況を確認してください。";
+
+    case "permission-denied":
+    case "MEMBER_NOT_FOUND":
+    case "ACCOUNT_INACTIVE":
+    case "MEMBER_ID_MISMATCH":
+    case "INVALID_ROLE":
+    case "INVALID_PROFILE":
+
+      return "アカウント情報を確認できません。運営へお問い合わせください。";
+
+    default:
+
+      return "認証処理中にエラーが発生しました。";
+
+  }
+
+}
+
+
+/* =========================================
+   MEMBER ID LOGIN
+========================================= */
+
+loginForm.addEventListener("submit", async (event) => {
 
   event.preventDefault();
 
-  const id = memberId.value.trim();
+  if (isLoggingIn) return;
 
-  if (!id || !password.value) {
+  clearMessage();
+
+  const memberId =
+    normalizeMemberId(memberIdInput.value);
+
+  const password =
+    passwordInput.value;
+
+  if (!memberId || !password) {
 
     showMessage(
       "メンバーIDとパスワードを入力してください。"
@@ -73,45 +329,117 @@ loginForm.addEventListener("submit", (event) => {
 
   }
 
-  showMessage(
-    "現在、メンバーID認証は準備中です。"
-    + "認証システムの構築完了後に利用できます。"
-  );
+  if (!/^[a-z0-9_-]{3,32}$/.test(memberId)) {
+
+    showMessage(
+      "メンバーIDの形式が正しくありません。"
+    );
+
+    return;
+
+  }
+
+  setLoading(true);
+
+  try {
+
+    /* ログイン状態の保存設定 */
+
+    await setPersistence(
+      auth,
+      rememberMe.checked
+        ? browserLocalPersistence
+        : browserSessionPersistence
+    );
+
+
+    /* Firebase Authentication */
+
+    const email =
+      createAuthEmail(memberId);
+
+    const credential =
+      await signInWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+
+
+    /* Firestoreアカウント確認 */
+
+    const member =
+      await verifyMember(
+        credential.user,
+        memberId
+      );
+
+
+    /* 認証成功 */
+
+    showMessage(
+      `認証成功：${member.displayName} / ${member.role}`,
+      "success"
+    );
+
+    passwordInput.value = "";
+
+    /*
+      現在は認証テスト段階。
+
+      ダッシュボード完成後に
+      ページ遷移処理を追加する。
+
+      テスト終了後はログアウトする。
+    */
+
+    await signOut(auth);
+
+  } catch (error) {
+
+    console.error(
+      "[NidSight Authentication]",
+      error.code || error.message
+    );
+
+    try {
+
+      await signOut(auth);
+
+    } catch (signOutError) {
+
+      console.error(
+        "[NidSight SignOut]",
+        signOutError.code
+      );
+
+    }
+
+    showMessage(
+      getErrorMessage(error),
+      "error"
+    );
+
+  } finally {
+
+    setLoading(false);
+
+  }
 
 });
 
-/* ==========================================
+
+/* =========================================
    DISCORD AUTHENTICATION
-========================================== */
+========================================= */
 
-discordLogin.addEventListener("click", () => {
+discordLogin.addEventListener("click", (event) => {
 
-  window.location.assign(
-    `${AUTH_BACKEND}/auth/discord`
-  );
+  event.preventDefault();
+
+  if (isLoggingIn) return;
+
+  window.location.href =
+    CONFIG.discordAuthUrl;
 
 });
-
-/* ==========================================
-   MESSAGE CONTROL
-========================================== */
-
-function showMessage(message) {
-
-  loginMessage.textContent = message;
-
-  loginMessage.hidden = false;
-
-}
-
-function clearMessage() {
-
-  loginMessage.textContent = "";
-
-  loginMessage.hidden = true;
-
-}
-
-memberId.addEventListener("input", clearMessage);
-
-password.addEventListener("input", clearMessage);
