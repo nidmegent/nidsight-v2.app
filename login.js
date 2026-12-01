@@ -377,24 +377,18 @@ loginForm.addEventListener("submit", async (event) => {
 
     /* 認証成功 */
 
-    showMessage(
-      `認証成功：${member.displayName} / ${member.role}`,
-      "success"
-    );
+showMessage(
+  `認証成功：${member.displayName} / ${member.role}`,
+  "success"
+);
 
-    passwordInput.value = "";
+passwordInput.value = "";
 
-    /*
-      現在は認証テスト段階。
+/* ダッシュボードへ移動 */
 
-      ダッシュボード完成後に
-      ページ遷移処理を追加する。
+window.location.replace("./dashboard.html");
 
-      テスト終了後はログアウトする。
-    */
-
-    await signOut(auth);
-
+return;
   } catch (error) {
 
     console.error(
