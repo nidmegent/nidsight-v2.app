@@ -84,8 +84,8 @@ input:focus-visible {
   background:
     linear-gradient(
       90deg,
-      rgba(5,5,9,.55) 0%,
-      rgba(5,5,9,.35) 35%,
+      rgba(5,5,9,.15) 0%,
+      rgba(5,5,9,.10) 35%,
       rgba(5,5,9,.76) 70%,
       rgba(5,5,9,.92) 100%
     ),
