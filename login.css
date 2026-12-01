@@ -766,3 +766,534 @@ input:focus-visible {
   }
 
 }
+
+
+/* =========================================
+   NIDSIGHT 2.0
+   LOGIN DESIGN OPTIMIZATION
+   VERSION 0.2.0
+========================================= */
+
+/* =========================================
+   CHROME AUTOFILL FIX
+========================================= */
+
+.input-wrapper input:-webkit-autofill,
+.input-wrapper input:-webkit-autofill:hover,
+.input-wrapper input:-webkit-autofill:focus,
+.input-wrapper input:-webkit-autofill:active {
+
+  -webkit-box-shadow:
+    0 0 0 1000px #0b0b0f inset !important;
+
+  -webkit-text-fill-color: #ffffff !important;
+
+  caret-color: #ffffff;
+
+  border-radius: 0;
+
+}
+
+.input-wrapper input:autofill {
+
+  box-shadow:
+    0 0 0 1000px #0b0b0f inset;
+
+  color: #ffffff;
+
+}
+
+
+/* =========================================
+   DESKTOP LAYOUT OPTIMIZATION
+========================================= */
+
+@media (min-width: 1001px) {
+
+  .topbar {
+
+    padding: 18px 5%;
+
+  }
+
+  .login-layout {
+
+    max-width: 1440px;
+
+    padding: 28px 7%;
+
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(340px, 420px);
+
+    gap: 9%;
+
+  }
+
+  /* BRAND SECTION */
+
+  .brand-label {
+
+    font-size: 14px;
+
+    letter-spacing: 5px;
+
+  }
+
+  .logo-container {
+
+    max-width: 520px;
+
+    aspect-ratio: 2 / 1;
+
+    margin: 5px 0;
+
+  }
+
+  .version-label {
+
+    font-size: 14px;
+
+    letter-spacing: 3px;
+
+  }
+
+  .version-label span {
+
+    font-size: 17px;
+
+    padding: 3px 10px;
+
+  }
+
+  .brand-line {
+
+    width: 65px;
+
+    margin: 22px 0;
+
+  }
+
+  .brand-section h1 {
+
+    font-size: clamp(58px, 6.5vw, 96px);
+
+    line-height: .87;
+
+  }
+
+  .brand-description {
+
+    margin-top: 18px;
+
+    font-size: 13px;
+
+  }
+
+  .location-label {
+
+    margin-top: 20px;
+
+    font-size: 12px;
+
+  }
+
+  /* LOGIN PANEL */
+
+  .login-panel {
+
+    padding: 28px 32px;
+
+    background: rgba(13, 13, 18, .82);
+
+  }
+
+  .panel-header {
+
+    margin-bottom: 23px;
+
+  }
+
+  .panel-header h2 {
+
+    font-size: 40px;
+
+    margin: 8px 0;
+
+  }
+
+  .form-group {
+
+    margin-bottom: 16px;
+
+  }
+
+  .form-group > label {
+
+    margin-bottom: 7px;
+
+    font-size: 14px;
+
+  }
+
+  .input-wrapper {
+
+    min-height: 48px;
+
+  }
+
+  .input-wrapper input {
+
+    padding: 12px 0;
+
+  }
+
+  .remember-me {
+
+    margin-bottom: 18px;
+
+  }
+
+  .login-button {
+
+    min-height: 49px;
+
+    font-size: 20px;
+
+  }
+
+  .divider {
+
+    margin: 18px 0;
+
+  }
+
+  .discord-button {
+
+    min-height: 48px;
+
+  }
+
+  .login-help {
+
+    margin-top: 18px;
+
+  }
+
+  .panel-footer {
+
+    margin-top: 18px;
+
+    padding-top: 13px;
+
+  }
+
+  /* SITE FOOTER */
+
+  .site-footer {
+
+    padding: 14px 5%;
+
+    font-size: 11px;
+
+  }
+
+}
+
+
+/* =========================================
+   COMPACT DESKTOP / LAPTOP
+========================================= */
+
+@media (min-width: 1001px)
+       and (max-height: 850px) {
+
+  .topbar {
+
+    padding: 14px 5%;
+
+  }
+
+  .login-layout {
+
+    padding-top: 18px;
+
+    padding-bottom: 18px;
+
+  }
+
+  .logo-container {
+
+    max-width: 440px;
+
+  }
+
+  .brand-section h1 {
+
+    font-size: clamp(55px, 5.8vw, 82px);
+
+  }
+
+  .brand-line {
+
+    margin: 17px 0;
+
+  }
+
+  .brand-description {
+
+    margin-top: 15px;
+
+  }
+
+  .location-label {
+
+    margin-top: 15px;
+
+  }
+
+  .login-panel {
+
+    padding: 24px 30px;
+
+  }
+
+  .panel-header {
+
+    margin-bottom: 18px;
+
+  }
+
+  .panel-header h2 {
+
+    font-size: 36px;
+
+  }
+
+  .form-group {
+
+    margin-bottom: 13px;
+
+  }
+
+  .remember-me {
+
+    margin-bottom: 15px;
+
+  }
+
+  .divider {
+
+    margin: 15px 0;
+
+  }
+
+  .login-help {
+
+    margin-top: 15px;
+
+  }
+
+  .panel-footer {
+
+    margin-top: 15px;
+
+    padding-top: 10px;
+
+  }
+
+  .site-footer {
+
+    padding: 12px 5%;
+
+  }
+
+}
+
+
+/* =========================================
+   SMALL HEIGHT DESKTOP
+========================================= */
+
+@media (min-width: 1001px)
+       and (max-height: 700px) {
+
+  .logo-container {
+
+    max-width: 360px;
+
+  }
+
+  .brand-section h1 {
+
+    font-size: 64px;
+
+  }
+
+  .brand-line {
+
+    margin: 14px 0;
+
+  }
+
+  .login-panel {
+
+    padding: 20px 26px;
+
+  }
+
+  .panel-header {
+
+    margin-bottom: 14px;
+
+  }
+
+  .panel-header h2 {
+
+    font-size: 32px;
+
+  }
+
+  .input-wrapper {
+
+    min-height: 44px;
+
+  }
+
+  .input-wrapper input {
+
+    padding: 10px 0;
+
+  }
+
+  .login-button,
+  .discord-button {
+
+    min-height: 44px;
+
+  }
+
+  .divider {
+
+    margin: 12px 0;
+
+  }
+
+  .login-help {
+
+    margin-top: 12px;
+
+  }
+
+  .panel-footer {
+
+    margin-top: 12px;
+
+  }
+
+}
+
+
+/* =========================================
+   TABLET OPTIMIZATION
+========================================= */
+
+@media (min-width: 761px)
+       and (max-width: 1000px) {
+
+  .login-layout {
+
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(320px, 380px);
+
+    gap: 5%;
+
+    padding: 25px 5%;
+
+  }
+
+  .brand-section h1 {
+
+    font-size: 62px;
+
+  }
+
+  .brand-label {
+
+    font-size: 12px;
+
+  }
+
+  .version-label {
+
+    font-size: 12px;
+
+    letter-spacing: 2px;
+
+  }
+
+  .login-panel {
+
+    padding: 25px;
+
+  }
+
+}
+
+
+/* =========================================
+   MOBILE OPTIMIZATION
+========================================= */
+
+@media (max-width: 760px) {
+
+  .login-layout {
+
+    gap: 20px;
+
+    padding-top: 18px;
+
+    padding-bottom: 28px;
+
+  }
+
+  .logo-container {
+
+    max-width: 280px;
+
+    margin: 0 auto;
+
+  }
+
+  .login-panel {
+
+    padding: 25px 22px;
+
+  }
+
+  .panel-header {
+
+    margin-bottom: 20px;
+
+  }
+
+  .form-group {
+
+    margin-bottom: 17px;
+
+  }
+
+  .divider {
+
+    margin: 20px 0;
+
+  }
+
+  .site-footer {
+
+    padding: 15px 5%;
+
+  }
+
+}
