@@ -29,6 +29,9 @@ const CONFIG = {
 
   emailDomain: "nidsight.invalid",
 
+  memberLoginUrl:
+    "https://nidsight-auth.lgs-esportsgames.workers.dev/auth/member/login",
+
   discordAuthUrl:
     "https://nidsight-auth.lgs-esportsgames.workers.dev/auth/discord",
 
@@ -339,6 +342,7 @@ loginForm.addEventListener("submit", async (event) => {
 
   }
 
+
   setLoading(true);
 
   try {
@@ -353,10 +357,15 @@ loginForm.addEventListener("submit", async (event) => {
     );
 
 
-    /* Firebase Authentication */
+    /* サーバー側メンバーID照合 */
 
-    const email =
-      createAuthEmail(memberId);
+    const email = await resolveMemberLogin(
+      memberId,
+      password
+    );
+
+
+    /* Firebase Authentication */
 
     const credential =
       await signInWithEmailAndPassword(
@@ -377,18 +386,20 @@ loginForm.addEventListener("submit", async (event) => {
 
     /* 認証成功 */
 
-showMessage(
-  `認証成功：${member.displayName} / ${member.role}`,
-  "success"
-);
+    showMessage(
+      `認証成功：${member.displayName} / ${member.role}`,
+      "success"
+    );
 
-passwordInput.value = "";
+    passwordInput.value = "";
 
-/* ダッシュボードへ移動 */
 
-window.location.replace("./dashboard.html");
+    /* ダッシュボードへ移動 */
 
-return;
+    window.location.replace("./dashboard.html");
+
+    return;
+
   } catch (error) {
 
     console.error(
@@ -437,3 +448,148 @@ discordLogin.addEventListener("click", (event) => {
     CONFIG.discordAuthUrl;
 
 });
+
+
+/* =========================================
+   MEMBER ID AUTHENTICATION
+   VERSION 0.4.0
+========================================= */
+
+async function resolveMemberLogin(
+  memberId,
+  password
+) {
+
+  const response = await fetch(
+
+    CONFIG.memberLoginUrl,
+
+    {
+
+      method: "POST",
+
+      headers: {
+
+        "Content-Type":
+          "application/json"
+
+      },
+
+      cache: "no-store",
+
+      body: JSON.stringify({
+
+        memberId,
+
+        password
+
+      })
+
+    }
+
+  );
+
+  const result = await response.json();
+
+  if (
+    !response.ok ||
+    !result.success ||
+    typeof result.authEmail !== "string"
+  ) {
+
+    const error = new Error(
+      result.code || "LOGIN_FAILED"
+    );
+
+    error.code =
+
+      result.code === "TOO_MANY_ATTEMPTS"
+
+        ? "auth/too-many-requests"
+
+        : result.code === "INVALID_CREDENTIALS"
+
+          ? "auth/invalid-credential"
+
+          : "LOGIN_SERVICE_ERROR";
+
+    throw error;
+
+  }
+
+  return result.authEmail;
+
+}
+
+
+
+/* ==========================================
+   MEMBER ID AUTHENTICATION
+   VERSION 0.4.0
+========================================== */
+
+async function resolveMemberLogin(
+  memberId,
+  password
+) {
+
+  const response = await fetch(
+
+    CONFIG.memberLoginUrl,
+
+    {
+
+      method: "POST",
+
+      headers: {
+
+        "Content-Type":
+          "application/json"
+
+      },
+
+      cache: "no-store",
+
+      body: JSON.stringify({
+
+        memberId,
+
+        password
+
+      })
+
+    }
+
+  );
+
+  const result = await response.json();
+
+  if (
+    !response.ok ||
+    !result.success ||
+    typeof result.authEmail !== "string"
+  ) {
+
+    const error = new Error(
+      result.code || "LOGIN_FAILED"
+    );
+
+    error.code =
+
+      result.code === "TOO_MANY_ATTEMPTS"
+
+        ? "auth/too-many-requests"
+
+        : result.code === "INVALID_CREDENTIALS"
+
+          ? "auth/invalid-credential"
+
+          : "LOGIN_SERVICE_ERROR";
+
+    throw error;
+
+  }
+
+  return result.authEmail;
+
+}
