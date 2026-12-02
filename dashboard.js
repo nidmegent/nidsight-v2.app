@@ -251,6 +251,7 @@ function getInitials(name) {
 }
 
 
+
 function renderMember(member) {
 
   currentMember = member;
@@ -310,6 +311,7 @@ function renderMember(member) {
   }
 
 }
+
 
 
 /* =========================================
@@ -444,6 +446,7 @@ window.addEventListener("resize", () => {
    PAGE NAVIGATION
 ========================================= */
 
+
 function navigateTo(page) {
 
   if (!currentMember) return;
@@ -479,7 +482,7 @@ function navigateTo(page) {
     `NidSight 2.0 | ${config.title}`;
 
   document.querySelectorAll(".nav-item")
-    .forEach((element) => {
+    .forEach(element => {
 
       const active =
         element.dataset.page === page;
@@ -507,17 +510,51 @@ function navigateTo(page) {
     });
 
 
+  /* CLOSE ALL VIEWS */
+
+  dashboardView.hidden = true;
+
+  featureView.hidden = true;
+
+  closeMyPage();
+
+
   /* DASHBOARD */
 
   if (page === "dashboard") {
 
     dashboardView.hidden = false;
 
-    featureView.hidden = true;
+  }
 
-  } else {
 
-    dashboardView.hidden = true;
+  /* MY PAGE */
+
+  else if (page === "mypage") {
+
+    openMyPage(
+      currentMember,
+      "profile"
+    );
+
+  }
+
+
+  /* DISCORD */
+
+  else if (page === "discord") {
+
+    openMyPage(
+      currentMember,
+      "discord"
+    );
+
+  }
+
+
+  /* OTHER FEATURES */
+
+  else {
 
     featureView.hidden = false;
 
@@ -543,6 +580,7 @@ function navigateTo(page) {
   });
 
 }
+
 
 
 document.addEventListener("click", (event) => {
@@ -600,6 +638,7 @@ $("logoutBtn").addEventListener(
 /* =========================================
    APPLICATION INITIALIZATION
 ========================================= */
+
 
 
 async function initializeDashboard() {
@@ -669,6 +708,7 @@ async function initializeDashboard() {
   }
 
 }
+
 
 
 
