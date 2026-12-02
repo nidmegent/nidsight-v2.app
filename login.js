@@ -2,7 +2,7 @@
 /* =========================================
    NIDSIGHT 2.0
    AUTHENTICATION SYSTEM
-   VERSION 0.3.0
+   VERSION 0.4.1
 ========================================= */
 
 import { auth, db } from "./firebase-config.js";
@@ -26,8 +26,6 @@ import {
 ========================================= */
 
 const CONFIG = {
-
-  emailDomain: "nidsight.invalid",
 
   memberLoginUrl:
     "https://nidsight-auth.lgs-esportsgames.workers.dev/auth/member/login",
@@ -142,7 +140,9 @@ function setLoading(loading) {
   rememberMe.disabled = loading;
 
   loginButton.innerHTML = loading
+
     ? '<span class="login-spinner"></span> AUTHENTICATING...'
+
     : originalButtonHTML;
 
 }
@@ -169,8 +169,11 @@ togglePassword.addEventListener("click", (event) => {
 
   togglePassword.setAttribute(
     "aria-label",
+
     isHidden
+
       ? "パスワードを非表示"
+
       : "パスワードを表示"
   );
 
@@ -183,7 +186,7 @@ togglePassword.addEventListener("click", (event) => {
 
 
 /* =========================================
-   MEMBER ID CONVERSION
+   MEMBER ID NORMALIZATION
 ========================================= */
 
 function normalizeMemberId(memberId) {
@@ -193,9 +196,98 @@ function normalizeMemberId(memberId) {
 }
 
 
-function createAuthEmail(memberId) {
+/* =========================================
+   SERVER-SIDE MEMBER ID AUTHENTICATION
+========================================= */
 
-  return `${memberId}@${CONFIG.emailDomain}`;
+async function resolveMemberLogin(
+  memberId,
+  password
+) {
+
+  let response;
+
+  try {
+
+    response = await fetch(
+
+      CONFIG.memberLoginUrl,
+
+      {
+
+        method: "POST",
+
+        headers: {
+
+          "Content-Type":
+            "application/json"
+
+        },
+
+        cache: "no-store",
+
+        body: JSON.stringify({
+
+          memberId,
+
+          password
+
+        })
+
+      }
+
+    );
+
+  } catch {
+
+    const error = new Error(
+      "LOGIN_NETWORK_ERROR"
+    );
+
+    error.code = "LOGIN_NETWORK_ERROR";
+
+    throw error;
+
+  }
+
+  const result = await response.json()
+    .catch(() => null);
+
+  if (
+    !response.ok ||
+    !result?.success ||
+    typeof result.authEmail !== "string" ||
+    !result.authEmail
+  ) {
+
+    const serverCode =
+      result?.code || "LOGIN_SERVICE_ERROR";
+
+    const error = new Error(serverCode);
+
+    error.code =
+
+      serverCode === "TOO_MANY_ATTEMPTS"
+
+        ? "auth/too-many-requests"
+
+        : serverCode === "INVALID_CREDENTIALS"
+
+          ? "auth/invalid-credential"
+
+          : "LOGIN_SERVICE_ERROR";
+
+    console.error(
+      "[NidSight Login API]",
+      response.status,
+      serverCode
+    );
+
+    throw error;
+
+  }
+
+  return result.authEmail;
 
 }
 
@@ -218,7 +310,8 @@ async function verifyMember(user, memberId) {
 
   }
 
-  const memberData = memberSnapshot.data();
+  const memberData =
+    memberSnapshot.data();
 
   if (memberData.status !== "ACTIVE") {
 
@@ -227,8 +320,12 @@ async function verifyMember(user, memberId) {
   }
 
   if (
+
     typeof memberData.memberId !== "string" ||
-    normalizeMemberId(memberData.memberId) !== memberId
+
+    normalizeMemberId(memberData.memberId)
+      !== memberId
+
   ) {
 
     throw new Error("MEMBER_ID_MISMATCH");
@@ -236,7 +333,9 @@ async function verifyMember(user, memberId) {
   }
 
   if (
-    !CONFIG.allowedRoles.includes(memberData.role)
+    !CONFIG.allowedRoles.includes(
+      memberData.role
+    )
   ) {
 
     throw new Error("INVALID_ROLE");
@@ -244,8 +343,11 @@ async function verifyMember(user, memberId) {
   }
 
   if (
+
     typeof memberData.displayName !== "string" ||
+
     !memberData.displayName.trim()
+
   ) {
 
     throw new Error("INVALID_PROFILE");
@@ -266,34 +368,56 @@ function getErrorMessage(error) {
   switch (error.code || error.message) {
 
     case "auth/invalid-credential":
+
     case "auth/invalid-login-credentials":
+
     case "auth/user-not-found":
+
     case "auth/wrong-password":
+
     case "auth/invalid-email":
 
       return "メンバーIDまたはパスワードが正しくありません。";
+
 
     case "auth/user-disabled":
 
       return "このアカウントは利用停止されています。";
 
+
     case "auth/too-many-requests":
 
       return "ログイン試行回数が上限に達しました。時間をおいて再試行してください。";
 
+
     case "auth/network-request-failed":
+
     case "unavailable":
+
+    case "LOGIN_NETWORK_ERROR":
 
       return "通信エラーが発生しました。接続状況を確認してください。";
 
+
+    case "LOGIN_SERVICE_ERROR":
+
+      return "認証サーバーとの接続に失敗しました。時間をおいて再試行してください。";
+
+
     case "permission-denied":
+
     case "MEMBER_NOT_FOUND":
+
     case "ACCOUNT_INACTIVE":
+
     case "MEMBER_ID_MISMATCH":
+
     case "INVALID_ROLE":
+
     case "INVALID_PROFILE":
 
       return "アカウント情報を確認できません。運営へお問い合わせください。";
+
 
     default:
 
@@ -322,6 +446,9 @@ loginForm.addEventListener("submit", async (event) => {
   const password =
     passwordInput.value;
 
+
+  /* INPUT VALIDATION */
+
   if (!memberId || !password) {
 
     showMessage(
@@ -342,69 +469,91 @@ loginForm.addEventListener("submit", async (event) => {
 
   }
 
-
   setLoading(true);
 
   try {
 
-    /* ログイン状態の保存設定 */
+    /* LOGIN PERSISTENCE */
 
     await setPersistence(
+
       auth,
+
       rememberMe.checked
+
         ? browserLocalPersistence
+
         : browserSessionPersistence
+
     );
 
 
-    /* サーバー側メンバーID照合 */
+    /* SERVER-SIDE MEMBER ID LOOKUP */
 
     const email = await resolveMemberLogin(
+
       memberId,
+
       password
+
     );
 
 
-    /* Firebase Authentication */
+    /* FIREBASE AUTHENTICATION */
 
     const credential =
+
       await signInWithEmailAndPassword(
+
         auth,
+
         email,
+
         password
+
       );
 
 
-    /* Firestoreアカウント確認 */
+    /* FIRESTORE ACCOUNT VERIFICATION */
 
-    const member =
-      await verifyMember(
-        credential.user,
-        memberId
-      );
+    const member = await verifyMember(
+
+      credential.user,
+
+      memberId
+
+    );
 
 
-    /* 認証成功 */
+    /* LOGIN SUCCESS */
 
     showMessage(
+
       `認証成功：${member.displayName} / ${member.role}`,
+
       "success"
+
     );
 
     passwordInput.value = "";
 
 
-    /* ダッシュボードへ移動 */
+    /* REDIRECT TO DASHBOARD */
 
-    window.location.replace("./dashboard.html");
+    window.location.replace(
+      "./dashboard.html"
+    );
 
     return;
 
   } catch (error) {
 
     console.error(
+
       "[NidSight Authentication]",
+
       error.code || error.message
+
     );
 
     try {
@@ -414,15 +563,21 @@ loginForm.addEventListener("submit", async (event) => {
     } catch (signOutError) {
 
       console.error(
+
         "[NidSight SignOut]",
+
         signOutError.code
+
       );
 
     }
 
     showMessage(
+
       getErrorMessage(error),
+
       "error"
+
     );
 
   } finally {
@@ -451,145 +606,9 @@ discordLogin.addEventListener("click", (event) => {
 
 
 /* =========================================
-   MEMBER ID AUTHENTICATION
-   VERSION 0.4.0
+   END OF FILE
+
+   NIDSIGHT 2.0
+   AUTHENTICATION SYSTEM
+   VERSION 0.4.1
 ========================================= */
-
-async function resolveMemberLogin(
-  memberId,
-  password
-) {
-
-  const response = await fetch(
-
-    CONFIG.memberLoginUrl,
-
-    {
-
-      method: "POST",
-
-      headers: {
-
-        "Content-Type":
-          "application/json"
-
-      },
-
-      cache: "no-store",
-
-      body: JSON.stringify({
-
-        memberId,
-
-        password
-
-      })
-
-    }
-
-  );
-
-  const result = await response.json();
-
-  if (
-    !response.ok ||
-    !result.success ||
-    typeof result.authEmail !== "string"
-  ) {
-
-    const error = new Error(
-      result.code || "LOGIN_FAILED"
-    );
-
-    error.code =
-
-      result.code === "TOO_MANY_ATTEMPTS"
-
-        ? "auth/too-many-requests"
-
-        : result.code === "INVALID_CREDENTIALS"
-
-          ? "auth/invalid-credential"
-
-          : "LOGIN_SERVICE_ERROR";
-
-    throw error;
-
-  }
-
-  return result.authEmail;
-
-}
-
-
-
-/* ==========================================
-   MEMBER ID AUTHENTICATION
-   VERSION 0.4.0
-========================================== */
-
-async function resolveMemberLogin(
-  memberId,
-  password
-) {
-
-  const response = await fetch(
-
-    CONFIG.memberLoginUrl,
-
-    {
-
-      method: "POST",
-
-      headers: {
-
-        "Content-Type":
-          "application/json"
-
-      },
-
-      cache: "no-store",
-
-      body: JSON.stringify({
-
-        memberId,
-
-        password
-
-      })
-
-    }
-
-  );
-
-  const result = await response.json();
-
-  if (
-    !response.ok ||
-    !result.success ||
-    typeof result.authEmail !== "string"
-  ) {
-
-    const error = new Error(
-      result.code || "LOGIN_FAILED"
-    );
-
-    error.code =
-
-      result.code === "TOO_MANY_ATTEMPTS"
-
-        ? "auth/too-many-requests"
-
-        : result.code === "INVALID_CREDENTIALS"
-
-          ? "auth/invalid-credential"
-
-          : "LOGIN_SERVICE_ERROR";
-
-    throw error;
-
-  }
-
-  return result.authEmail;
-
-}
